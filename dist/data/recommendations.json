@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T14:44:55Z",
+  "generated_at": "2026-12-09T16:56:48Z",
   "source": "arXiv",
   "papers": [
     {
@@ -29,17 +29,17 @@
       "abstract": "Simulated users let Web platforms test recommendation changes before real users see them, but only if their choices match real choices. Because labeled choices are scarce, a small simulator trained on them alone gets little supervision. A generic LLM can label more scenarios but passes on its behavioral bias, and filtering its labels against real choices needs one real label per checked example. We introduce EvoUSR, which instead spends limited behavior feedback on reusable decision rules for a frozen teacher LLM, whose labels on unlabeled scenarios then train a lightweight student. EvoUSR rewrites whole rule sets from the full prediction context and screens each rewrite by executing it and counting the errors it repairs and introduces. On UserMirrorer-eval, a public benchmark of 6,400 scenarios in 11 domains, the resulting expert teacher reaches 49.41% macro accuracy with 100 fit and 100 validation labels per domain, compared with 47.54% for the matched teacher without rules. A Qwen3.5-2B student trained on the expert teacher's labels for 10,000 unlabeled inputs, whose target choices the teacher never reads, reaches $42.13 \\pm 0.49$% macro accuracy, against $41.36 \\pm 0.09$% with labels from the matched teacher and $39.24 \\pm 1.30$% for SFT on the same real labels.",
       "url": "https://arxiv.org/abs/2612.13269",
       "pdf_url": "https://arxiv.org/pdf/2612.13269v1",
-      "affiliation_checked": true,
+      "focus_label": "低资源用户模拟",
       "article_theme": "EvoUSR：用有限行为标签进化教师规则再蒸馏轻量用户模拟器",
       "research_question": "在每域仅有约百条真实选择标签的低资源条件下，如何提升LLM用户模拟器与真实用户选择的一致性？直接微调监督不足，用通用LLM打标又会传递行为偏差，逐例过滤又需为每个样本消耗真实标签。",
       "main_contribution": "EvoUSR提出两阶段框架：先用有限行为反馈进化冻结LLM教师的领域共享决策规则，得到专家教师；再让教师为无标签场景打标，训练独立轻量学生。规则进化由同一冻结LLM提出整组规则重写，并用拟合集执行结果筛选候选；两阶段分别评估，学生与教师差距可归因于教师质量。",
       "key_ideas": "🔸教师=冻结LLM+用户历史+4个TF-IDF检索示例+平滑总体统计+领域自然语言规则，进化时仅规则变化，个性化证据留在原始历史中。\n🔸反馈采样向提议者展示完整预测上下文（含检索示例与统计值），优先规则导致的回归错误，提议者整组重写规则集且允许空规则。\n🔸执行式筛选在全部拟合场景上执行候选规则，按修复减新增错误计增益，并要求在未直接暴露用户子集上非负增益以抑制过拟合。\n🔸束搜索保留至多3个父代，两轮每域8个提议槽位；验证集按60/40筛选并最终确认，空规则作为回退保留基线行为。\n🔸选定教师为1万条无标签输入打标（不读其真实选择），学生仅用答案字母做SFT，部署时一次调用即可。",
       "analysis_summary": "🔸专家教师在11域6,400场景的UserMirrorer-eval上达49.41%宏准确率，比匹配教师高1.88点（区间[1.01,2.77]），比GEPA高1.16点；域间增益不一，两个域下降。\n🔸蒸馏学生达42.13±0.49%宏准确率，比匹配教师学生高0.77点，比同预算SFT高2.89点；但SFT(10k真实标签)仍达50.03%更高。\n🔸机制消融显示去全上下文反馈降0.68点最多，但三组消融区间均含零；从空规则起样本量25/50/100时增益为1.23/1.45/2.32点且区间排除零。\n🔸搜索耗93.07M新token，约为GEPA的2.3倍；主要搜索、消融与样本量研究均基于单次搜索，教师与学生各只测一种模型。\n🔸局限包括基准与方法设计不独立、离线一致性不等于在线效用，需真实用户实验验证。",
       "personal_view": "基于全文来看，EvoUSR的核心创新在于把稀缺真实标签的用途从“逐例过滤伪标签”转向“进化可复用的教师决策规则”，通过整组规则重写、执行式筛选和未暴露用户增益检查，较好缓解了低标签下的过拟合与误差传播问题。两阶段分离评估的设计也让蒸馏收益的归因更可信。实用价值方面，规则为自然语言、可读可审计，学生部署只需一次调用，适合离线评测场景。局限在于搜索成本较高（约为GEPA两倍多）、消融增益统计上不显著、单一基准与单次搜索使结论稳健性有限，且对数选择的一致性未必代表平台在线决策价值。",
-      "focus_label": "低资源用户模拟",
       "note_model": "glm-4.5-air",
       "note_basis": "full_text_pdf",
-      "full_text_pages": 12
+      "full_text_pages": 12,
+      "affiliation_checked": true
     },
     {
       "id": "2612.12929",
@@ -68,17 +68,17 @@
       "abstract": "Recommender systems learn user representations from historical interactions, but these representations may encode sensitive attributes and expose users to attribute inference attacks. Attribute unlearning offers a potential mitigation strategy, but existing methods mainly target discrete attributes and formulate leakage as categorical inference. Our empirical studies show that this discrete view is limited, as adversaries can infer continuous attributes from user representations. This motivates continuous attribute unlearning, where sensitive information manifests as continuous variation rather than class category. However, directly extending discrete unlearning methods faces two challenges: i) eliminating class separability is insufficient, since continuous attributes can be recovered through implicit functional mappings; and ii) disrupting these mappings severely distorts embedding structures and impairs recommendation performance. To address these challenges, we propose FUSE, a unified attribute unlearning framework for both discrete and continuous attributes. Specifically, we suppress attribute-induced local geometry, weakening exploitable functional mappings through a unified geometric formulation, thereby addressing CH1. By preserving the geometry underlying original recommendation ranking, we limit representation distortion to maintain recommendation performance, thereby addressing CH2. Experiments on four real-world datasets show that FUSE achieves effective continuous attribute unlearning, remains compatible with discrete attribute unlearning, and strikes a favorable trade-off between unlearning effectiveness and recommendation utility.",
       "url": "https://arxiv.org/abs/2612.12929",
       "pdf_url": "https://arxiv.org/pdf/2612.12929v1",
-      "affiliation_checked": true,
+      "focus_label": "连续属性遗忘",
       "article_theme": "从离散到连续：推荐系统敏感属性遗忘框架FUSE",
       "research_question": "现有推荐系统属性遗忘方法只针对离散敏感属性，而攻击者仍可从用户表示中回归恢复年龄、手机价格等连续属性。如何在不破坏推荐排序结构的前提下，抹除用户嵌入中编码的连续属性隐式函数映射，是一个尚未解决的难题。",
       "main_contribution": "论文提出统一处理离散与连续敏感属性的遗忘框架FUSE，将属性泄露刻画为属性诱导的局部几何结构。通过构造连续属性核并最大化核化率失真目标来打散属性相近用户的嵌入邻域，同时引入基于top-K排序锚点的NDCG感知保持损失来维持推荐性能。这是首个有效应对连续属性推断攻击并兼容离散属性遗忘的框架。",
       "key_ideas": "🔸 定义连续属性推断攻击（CAIA），证明即使类别可分性被消除，回归器仍可通过嵌入中的隐式函数映射恢复连续属性值，指出离散遗忘的不足。\n🔸 构造属性核矩阵K_a：连续属性用高斯核刻画属性邻近度，离散属性退化为指示核，实现统一几何建模；通过Hadamard积将嵌入几何与属性几何耦合，最大化核化率失真以增大属性相近用户间的表示差异。\n🔸 用谱截断（保留前r个特征分量）和矩阵行列式引理，把用户维度的log行列式计算降到dr×dr特征空间，并给出截断误差上界，保证可扩展优化。\n🔸 引入排序感知保持项：一次性缓存每个用户的top-K推荐物品作为锚点及其隐藏表示，按NDCG感知权重约束擦除前后隐藏表示漂移，只保护排序关键结构而非全局几何。\n🔸 训练时冻结原推荐模型与物品嵌入，仅优化三层MLP擦除模块，对擦除嵌入做Frobenius范数归一化防止平凡放大尺度，最终目标为L_unl + λL_rec。",
       "analysis_summary": "🔸 在四个数据集和DMF、NCF、LightGCN三种骨干上，FUSE的NMAE达到0.249至0.405，达到或超过无信息中位数基线0.25，BAcc和F1约在1/3随机水平，显著优于D2D、PAU、AdvX等基线的残余泄露。\n🔸 推荐性能损失很小：12个设置中相对Original平均绝对下降HR@10为0.0046、NDCG@10为0.0017，部分设置NDCG@10完全不变。\n🔸 在性别等离散属性遗忘上FUSE也能将BAcc降至接近随机水平且几乎不损失NDCG@5，验证了框架的统一性与兼容性。\n🔸 低秩近似在r=4时保留至少97%的完整目标；效率实验中FUSE在三种骨干上的运行时间均低于D2D和AdvX；MLP攻击者下结果与XGBoost一致。\n🔸 消融显示去掉保持项虽擦除更彻底但HR@10大幅崩塌，全局几何保持效果不佳，验证了排序锚点方案的必要性；λ、K、ε、σ敏感性分析表明所选超参处于两目标平衡区。",
       "personal_view": "基于全文分析，这篇论文的创新点在于把属性遗忘从离散分类问题推广到连续回归问题，并用统一的核化几何视角同时刻画两类属性，动机实验充分，理论推导（有界性、截断误差）较为扎实。排序锚点保持策略兼顾了擦除强度与推荐效用，消融和敏感性分析支持设计选择。局限方面：核带宽σ与失真尺度ε等超参在跨数据集时的稳健性仍需使用者调校；擦除模块依赖已知的目标属性标注，无法应对未声明的敏感属性；评估主要基于灰盒嵌入攻击，对黑盒或推荐输出侧的泄露路径覆盖有限。此外，方法在LightGCN等大规模图模型上运行时间随用户规模增长，实际部署成本值得进一步考察。",
-      "focus_label": "连续属性遗忘",
       "note_model": "glm-4.5-air",
       "note_basis": "full_text_pdf",
-      "full_text_pages": 15
+      "full_text_pages": 15,
+      "affiliation_checked": true
     },
     {
       "id": "2612.13427",
@@ -106,17 +106,17 @@
       "abstract": "Many digital platforms, such as crowdfunding, job, and housing marketplaces, are demand-depleted, in that the most attractive items draw the most demand and close first. Recommender systems learn by contrasting each chosen item with items sampled from the catalog (i.e., negative sampling), which treats the closed items as if they were rejected by later users. We argue that, when demand decides which items close, this practice penalizes the best items and misguides model training and selection. We term this phenomenon availability bias. We prove that, even with unlimited data, the naive estimator does not recover the true utility of each item. Its limit is offset by an item-specific shift determined by how often the item was open and by its competition. This shift varies across items and can distort the learned ranking. To remove this bias, we propose the active-set estimator, which contrasts each chosen item only with other items open at the interaction time, and we prove that it recovers the true utilities. To provide empirical evidence, we train and evaluate recommenders with and without the active set on the full log of an education-crowdfunding platform. Evaluation over the whole catalog would lead the platform to drop features such as funding progress from its most accurate model, so that the deployed model is 14% less accurate and captures 9% fewer donation dollars. On two further platforms, the direction and size of the bias largely follow how demand affects availability, consistent with our theory. A platform should first check whether demand decides when its items close and, if so, train, evaluate, and select its recommenders over the active set. State features raise accuracy substantially, and models with them depend most on the active set. Which items a recommender contrasts is therefore a design decision that can change the deployed model.",
       "url": "https://arxiv.org/abs/2612.13427",
       "pdf_url": "https://arxiv.org/pdf/2612.13427v1",
-      "affiliation_checked": true,
+      "focus_label": "可用性偏差修正",
       "article_theme": "需求耗尽平台推荐的可用性偏差识别与活跃集修正",
       "research_question": "在众筹、二手交易、竞拍等需求耗尽型平台上，最优项目因需求旺盛最先关闭，而负采样与评估把已关闭项目当作'被拒绝'，形成可用性偏差，导致最佳项目的效用被系统性低估甚至排序反转。论文试图刻画该偏差的闭式结构，并给出能在训练、评估和模型选择中同时消除内生可用性偏差且有一致性保证的方法。",
       "main_contribution": "论文基于离散选择理论证明朴素估计器的收敛极限等于真实效用差加可用性偏移差 b_j−b_j'，其中偏移由曝光与竞争质量决定，并由此提出'活跃集估计器'：从生命周期记录重构活跃集，训练负样本与评估候选均仅从活跃集抽取。依托生存分析偏似然理论证明其一致性，适用于任何负采样训练的模型，且只需平台已有的发布/关闭记录，无需曝光日志或倾向权重。",
       "key_ideas": "🔸 将每次交互建模为用户从当前活跃集 A_t 中的条件logit选择，负采样目标即InfoNCE形式的采样条件logit，负样本只能来自活跃集；\n🔸 命题1给出拒绝-不可用混淆的闭式刻画：偏差大小由需求-可用性耦合 ρ=Cov(v,b) 决定，需求耗尽（ρ<0）压低好项目、需求维持（ρ>0）抬高估计、排程关闭（ρ≈0）几乎无偏差；\n🔸 命题2基于共可用性图连通性条件与Cox偏似然理论证明活跃集估计器一致，且在均匀抽样负样本（McFadden条件）与协变量/非线性效用类下均成立；\n🔸 命题3量化全目录评估的期望秩差为 M·κ·(P^C−P^A)，解释关闭比例与模型对已关闭项目的排序差异如何导致模型选择反转；\n🔸 四格2×2协议（训练×评估是否用活跃集）在DonorsChoose、Mercari、Swoopo三个真实平台上分离训练侧与评估侧偏差成本。",
       "analysis_summary": "🔸 模拟中需求驱动关闭使朴素估计颠倒约1/5项目对（435对中位数84对），活跃集估计器在三种关闭机制下均恢复真实效用，1或5个负样本下同样成立；\n🔸 DonorsChoose选择时平均94.6%全目录不可用，全目录评估最多低估方法准确率89%（剔除未发布项后最多29%）；Mercari仅15%不可用、学习方法误差约1%，但当全部负样本为已售商品时误差达22%–29%；Swoopo全目录评估反而高估多数方法11%–17%，验证理论预测的方向反转；\n🔸 加入状态特征（筹资进度、出价数）提升正确协议精度（LightGBM .689→.799），但显著放大全目录评估失真（DonorsChoose LightGBM 2%→44%）；模型选择层面全目录评估使平台放弃状态特征，部署精度损失14%、募捐金额减少9%；\n🔸 与现有方法对比：timeline协议与LiveRec只处理外生可用性，IPW修正倾向而不改变集合，本文是首个同时修正训练与评估内生可用性偏差并有一致性保证的方法；\n🔸 局限：命题1限单组共享效用，一致性要求影响关闭且改变效用的因素均在历史中被效用捕捉，需项目时间连通，且关闭规则需可形式化。",
       "personal_view": "基于全文的分析来看，这篇论文的创新性在于把推荐负采样中的'拒绝解释错误'上升为可形式化的内生可用性问题，并用生存分析偏似然给出闭式偏差刻画与一致性证明，理论与实验互相印证，四格协议设计尤其有助于实践者分离各环节偏差成本。实用价值方面，方法只需平台已有的生命周期记录，改动成本低，对众筹、电商、竞拍等需求耗尽场景有直接指导意义。局限在于单组效用假设、对关闭规则可形式化的要求，以及在需求维持型平台上收益有限；此外活跃集重构依赖数据的完整性，稀疏交互下对手集的规模和代表性也可能影响评估稳定性，这些在落地时需谨慎评估。",
-      "focus_label": "可用性偏差修正",
       "note_model": "glm-4.5-air",
       "note_basis": "full_text_pdf",
-      "full_text_pages": 46
+      "full_text_pages": 46,
+      "affiliation_checked": true
     },
     {
       "id": "2612.10421",
@@ -222,17 +222,17 @@
       "abstract": "Scaling sequential recommenders through deeper stacks increases computational depth and parameter count together, raising the question of how much independent parameterization is needed to preserve recommendation performance. We introduce RecScale, a framework that combines recursive parameter sharing with depth-specific low-rank specialization, decoupling computational depth from the number of independent encoder blocks. We instantiate RecScale on attention-based HSTU and state-space Mamba-2 encoders, jointly training shared weights and adapters from scratch. Experiments on four Amazon datasets show that, at a matched effective depth of 16, sharing two blocks across eight loop iterations reduces encoder parameters by approximately 87.5%, with average relative performance losses of approximately 3-4%. Adding depth-specific specialization narrows HSTU's average NDCG@10 loss to 0.94% and yields a 1.50% gain for Mamba-2, while retaining encoder parameter reductions of at least 57.7% and 59.0%, respectively. Further analyses characterize how shared block count, adapter rank, computational depth, and loop strategy shape this trade-off. These findings show that stacking less and looping more offers a parameter-efficient alternative to independent depth expansion. Our code is available at https://github.com/KevinC2015/RecScale",
       "url": "https://arxiv.org/abs/2612.12107",
       "pdf_url": "https://arxiv.org/pdf/2612.12107v1",
-      "affiliation_checked": true,
+      "focus_label": "递归参数共享",
       "article_theme": "用递归共享与低秩适配替代深层堆叠的序列推荐参数高效扩展",
       "research_question": "论文试图回答：在匹配的计算深度下，递归参数共享能否替代大量独立参数化层而不损失序列推荐性能？难点在于传统堆叠方式将计算深度与独立参数数量绑定，难以区分二者各自的贡献，且稀疏交互数据下额外参数未必被有效学习。",
       "main_contribution": "提出RecScale框架，通过递归参数共享将计算深度与独立参数量解耦，并为每次块应用配备深度特定的LoRA适配器，使共享块在不同深度获得专门化能力。该框架在注意力式HSTU和状态空间Mamba-2两种骨干上从头联合训练，系统性分析了共享块数、循环次数、循环策略与适配器秩对参数-性能权衡的影响。",
       "key_ideas": "🔸 用调度π描述循环编码器：K个独立块按model-loop（每轮依次应用全部K块）或layer-loop（每块连续应用R次）两种策略重复应用，有效深度D_eff=K·R，参数量按R倍缩减。\n🔸 为每个块的输入/输出投影在每次循环迭代加入独立的LoRA适配器，Kaiming初始化W↓、零初始化W↑，使低秩更新从零开始；其余参数跨深度共享。\n🔸 递归参数量P_recursive=K·P_block+K·R·r·S_proj，秩r控制深度特定容量预算，r=0退化为严格共享；方法不改动序列混合模块内部，与骨干无关。\n🔸 在HSTU与Mamba-2上以采样softmax损失从头联合训练嵌入、共享权重与适配器，用余弦相似度对候选物品打分做下一项预测。\n🔸 通过固定有效深度对比堆叠与递归编码器，系统性解耦计算深度与独立参数化的作用。",
       "analysis_summary": "🔸 匹配深度16下，2块循环8次使编码器参数减少约87.5%，无LoRA时两骨干平均NDCG@10/HR@10相对损失约3–4%。\n🔸 加入深度特定LoRA后，HSTU平均N@10损失缩至0.94%，Mamba-2转为1.50%平均增益，同时保留至少57.7%和59.0%的参数削减。\n🔸 固定K=2增大循环次数R（4→12），HSTU在Books上N@10相对提升8.94%且不加参数；最优先深度因骨干与数据集而异，Mamba-2多在R=4最优。\n🔸 循环策略影响显著但非普适：layer-loop使HSTU在Books上N@10提升6.27%，Mamba-2在Movies上N@10提升3.76%。\n🔸 局限包括：收益依赖骨干与数据集（如HSTU在Movies上LoRA无提升）、实验限于64维嵌入与四个Amazon数据集、深度24的更深堆叠基线本身未显示一致优势。",
       "personal_view": "基于全文分析，本文的创新性主要体现在问题刻画而非结构发明：它把“深度扩展”拆解为计算深度与独立参数化两个因子，并在推荐场景下系统量化了共享的代价，这与LLM领域RRT、MoR一脉相承，但贡献在于推荐架构上的可迁移验证与骨干无关的适配器位置设计。实用价值明确：编码器参数削减近九成而性能损失可控，对资源受限或需快速探索深度的场景很有吸引力。局限方面，实验使用64维小模型与四个Amazon数据集，尚不清楚结论能否外推至工业级大规模生成式推荐；LoRA秩、循环次数与策略的最优组合依赖逐数据集调参，实际部署需额外搜索成本；此外文中更深堆叠基线并未稳定优于浅层，使得“递归可匹敌深堆叠”的对比基准本身偏弱，结论强度需谨慎解读。",
-      "focus_label": "递归参数共享",
       "note_model": "glm-4.5-air",
       "note_basis": "full_text_pdf",
-      "full_text_pages": 10
+      "full_text_pages": 10,
+      "affiliation_checked": true
     },
     {
       "id": "2612.11277",
