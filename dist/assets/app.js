@@ -1,3 +1,5 @@
+const isLLM = new URLSearchParams(location.search).get("channel") === "llm";
+const storagePrefix = isLLM ? "llm-daily-" : "recsys-daily-";
 const TOPIC_ORDER = [
   "生成式推荐",
   "LLM 与 Agent",
@@ -30,7 +32,7 @@ const topicColors = {
   "其他": "#64748b",
 };
 
-const NOTE_START_DATE = "2026-09-10";
+const NOTE_START_DATE = isLLM ? "2026-09-01" : "2026-09-10";
 
 const state = {
   papers: [],
@@ -38,12 +40,13 @@ const state = {
   search: "",
   startDate: "",
   endDate: "",
-  sort: "score",
+  sort: isLLM ? "newest" : "score",
+  notesOnly: false,
   savedOnly: false,
   interestOnly: false,
-  saved: new Set(JSON.parse(localStorage.getItem("recsys-daily-saved") || "[]")),
-  followedTopics: new Set(JSON.parse(localStorage.getItem("recsys-daily-followed-topics") || "[]")),
-  customInterests: JSON.parse(localStorage.getItem("recsys-daily-custom-interests") || "[]"),
+  saved: new Set(JSON.parse(localStorage.getItem(storagePrefix + "saved") || "[]")),
+  followedTopics: new Set(JSON.parse(localStorage.getItem(storagePrefix + "followed-topics") || "[]")),
+  customInterests: JSON.parse(localStorage.getItem(storagePrefix + "custom-interests") || "[]"),
   availableDates: new Map(),
   earliestDate: "",
   generatedAt: "",
@@ -162,11 +165,88 @@ async function fetchJson(url, timeoutMs = 15000) {
   }
 }
 
+function setupLLM() {
+  document.body.classList.add("llm");
+  document.title = "LLM 与 Agent · 每日论文";
+  $(".brand h1").textContent = "LLM 与 Agent";
+  $(".eyebrow").textContent = "LLM / AGENT DAILY";
+  $(".intro").textContent = "追踪大语言模型与智能体技术，按日期和研究方向浏览 arXiv 新论文。";
+  $(".topbar h2").textContent = "大模型与智能体";
+  $(".site-switcher .active").removeAttribute("aria-current");
+  $(".site-switcher .active").classList.remove("active");
+  $("#llmLink").classList.add("active");
+  $("#llmLink").setAttribute("aria-current", "page");
+  $("#switchDaily").href = "./#latest";
+  $("#switchDaily").textContent = "推荐系统";
+  $(".project-callout strong").textContent = "每日追踪 · 2026 年 9 月 1 日起";
+  $(".project-callout span").textContent = "按 arXiv 首次提交日期收录。每天优先为最新论文生成最多 50 篇中文 PDF 全文笔记，余量补历史。";
+  $("#customInterestInput").placeholder = "如：KV Cache、MCP";
+  $("#sortSelect option[value=score]").remove();
+  $("#sortSelect").value = "newest";
+  $(".score-explainer").hidden = true;
+  $("footer p").textContent = "按标题关键词检索 arXiv，再结合摘要归类。未生成笔记的论文可直接查看原始摘要和 PDF。";
+  $("#llmTools").hidden = false;
+  $("#notesOnly").addEventListener("change", event => {
+    state.notesOnly = event.target.checked;
+    resetPaging();
+    render();
+  });
+}
+
+const dayCache = new Map();
+let rangeRequest = 0;
+async function loadRange() {
+  if (!isLLM) return render();
+  const request = ++rangeRequest;
+  const days = [...state.availableDates.keys()].filter(day => day >= state.startDate && day <= state.endDate);
+  state.papers = [];
+  state.loading = true;
+  $("#papers").setAttribute("aria-busy", "true");
+  $("#papers").replaceChildren();
+  renderSkeletons();
+  $("#loadMore").hidden = true;
+  $("#noteStats").textContent = "正在读取选中日期的论文…";
+  $("#paperCount").textContent = $("#topicCount").textContent = "—";
+  renderTopicFilters();
+  const remaining = days.filter(day => !dayCache.has(day));
+  async function worker() {
+    while (remaining.length && request === rangeRequest) {
+      const day = remaining.pop();
+      const papers = await fetchJson(`./data/llm/${day}.json`, 30000);
+      for (const p of papers) {
+        p.url = "https://arxiv.org/abs/" + p.id;
+        p.pdf_url = "https://arxiv.org/pdf/" + p.id;
+      }
+      dayCache.set(day, papers);
+    }
+  }
+  try {
+    await Promise.all(Array.from({length: 5}, worker));
+    if (request !== rangeRequest) return;
+    state.papers = days.flatMap(day => dayCache.get(day));
+    state.loading = false;
+    render();
+  } catch {
+    if (request !== rangeRequest) return;
+    $("#papers").setAttribute("aria-busy", "false");
+    $("#papers").innerHTML = '<button class="load-more" type="button">加载失败，点击重试</button>';
+    $("#papers button").onclick = loadRange;
+    $("#noteStats").textContent = "部分日期未能加载";
+  }
+}
+
 async function init() {
+  if (isLLM) setupLLM();
   renderSkeletons();
   try {
     let payload;
-    try {
+    if (isLLM) {
+      payload = await fetchJson("./data/llm/index.json");
+      state.availableDates = new Map(Object.entries(payload.days).sort());
+      TOPIC_ORDER.splice(0, TOPIC_ORDER.length, ...payload.topics);
+      const palette = Object.values(topicColors);
+      TOPIC_ORDER.forEach((topic, i) => { topicColors[topic] = palette[i % palette.length]; });
+    } else try {
       payload = await fetchJson("./data/recommendations-index.json");
     } catch {
       payload = await fetchJson("./data/recommendations.json", 25000);
@@ -183,7 +263,7 @@ async function init() {
     if (latest) {
       state.earliestDate = dates[0];
       const hashRange = readDateHash();
-      const legacyDefault = hashRange
+      const legacyDefault = !isLLM && hashRange
         && hashRange.start === dates[Math.max(0, dates.length - 7)]
         && hashRange.end === latest;
       if (!hashRange || location.hash === "#latest" || legacyDefault) {
@@ -205,7 +285,7 @@ async function init() {
     renderTopicFilters();
     renderFollowedTopics();
     bindEvents();
-    render();
+    await loadRange();
   } catch {
     $("#papers").innerHTML = '<div class="empty"><strong>论文数据加载失败</strong><span>请稍后刷新页面。</span></div>';
     $("#papers").setAttribute("aria-busy", "false");
@@ -317,11 +397,11 @@ function handleDateClick(date) {
     }
     state.selectionState = "ready";
   }
-  if (state.selectionState === "ready") updateDateHash();
+  if (isLLM || state.selectionState === "ready") updateDateHash();
   resetPaging();
   renderCalendar();
   renderRangeDisplay();
-  render();
+  loadRange();
 }
 
 function renderTopicFilters() {
@@ -353,8 +433,8 @@ function renderFollowedTopics() {
 }
 
 function persistInterests() {
-  localStorage.setItem("recsys-daily-followed-topics", JSON.stringify([...state.followedTopics]));
-  localStorage.setItem("recsys-daily-custom-interests", JSON.stringify(state.customInterests));
+  localStorage.setItem(storagePrefix + "followed-topics", JSON.stringify([...state.followedTopics]));
+  localStorage.setItem(storagePrefix + "custom-interests", JSON.stringify(state.customInterests));
 }
 
 function toggleFollowedTopic(topic) {
@@ -381,7 +461,7 @@ function bindEvents() {
     resetPaging();
     renderCalendar();
     renderRangeDisplay();
-    render();
+    loadRange();
   });
   $("#topicFilters").addEventListener("click", event => {
     const follow = event.target.closest("[data-follow-topic]");
@@ -471,8 +551,10 @@ function matchesInterest(paper) {
 }
 
 function matchesBaseFilters(paper) {
+    if (state.notesOnly && !hasFullTextNote(paper)) return false;
     const inDate = (!state.startDate || paper.published >= state.startDate) && (!state.endDate || paper.published <= state.endDate);
     const inSaved = !state.savedOnly || state.saved.has(paper.id);
+    if (!state.search) return inDate && inSaved && matchesInterest(paper);
     const haystack = [paper.title, ...(paper.authors || []), ...(paper.institutions || []), paper.abstract, paper.reason, paper.article_theme, paper.research_question, paper.main_contribution, paper.key_ideas, paper.analysis_summary, paper.personal_view, paper.reading_note, paper.id].join(" ").toLowerCase();
     return inDate && inSaved && matchesInterest(paper) && (!state.search || haystack.includes(state.search));
 }
@@ -482,6 +564,10 @@ function visiblePapers() {
     const inTopic = state.topic === "全部" || (paper.topic || "其他") === state.topic;
     return inTopic && matchesBaseFilters(paper);
   }).sort((a, b) => {
+    if (isLLM) {
+      const savedFirst = state.sort === "saved" && Number(state.saved.has(b.id)) - Number(state.saved.has(a.id));
+      return savedFirst || b.published.localeCompare(a.published) || b.id.localeCompare(a.id);
+    }
     if (state.sort === "newest") return b.published.localeCompare(a.published) || b.score - a.score;
     if (state.sort === "saved") return Number(state.saved.has(b.id)) - Number(state.saved.has(a.id)) || b.score - a.score;
     return b.score - a.score || b.published.localeCompare(a.published);
@@ -489,10 +575,12 @@ function visiblePapers() {
 }
 
 function render() {
+  if (state.loading) return;
   const allPapers = visiblePapers();
   renderTopicFilters();
   const papers = allPapers.slice(0, state.pageSize);
-  const latest = state.papers.map(paper => paper.published).filter(Boolean).sort().at(-1);
+  const latest = [...state.availableDates.keys()].sort().at(-1);
+  if (isLLM) $("#noteStats").textContent = `当前结果中 ${allPapers.filter(hasFullTextNote).length} 篇有全文笔记`;
   const checkedAt = state.generatedAt
     ? new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(state.generatedAt))
     : "—";
@@ -601,7 +689,7 @@ function renderCard(paper) {
     </dl>` : "";
   return `<article class="paper-card" style="--topic-color:${color};--score:${Number(paper.score) || 0}" data-id="${escapeHtml(paper.id)}">
     <div class="paper-card-head">
-      <div class="score" aria-label="${escapeHtml(scoreHelp)}" title="${escapeHtml(scoreHelp)}"><b>${paper.score}</b><small>推荐分</small></div>
+      ${isLLM ? "" : `<div class="score" aria-label="${escapeHtml(scoreHelp)}" title="${escapeHtml(scoreHelp)}"><b>${paper.score}</b><small>推荐分</small></div>`}
       <div><h3 class="paper-title">${escapeHtml(paper.title)}</h3><p class="authors" title="${escapeHtml(authors)}">${escapeHtml(authors)}</p></div>
       <button class="save-button ${saved ? "saved" : ""}" type="button" data-action="save" aria-label="${saved ? "取消收藏" : "收藏"}" aria-pressed="${saved}">${saved ? "★" : "☆"}</button>
     </div>
@@ -612,7 +700,7 @@ function renderCard(paper) {
       <a href="${escapeHtml(paper.url)}" target="_blank" rel="noopener">arXiv:${escapeHtml(paper.id)}</a>
       ${paper.categories?.length ? `<span class="meta-sep">·</span><span>${escapeHtml(paper.categories.join(" / "))}</span>` : ""}
     </div>
-    <div class="paper-labels"><span>${escapeHtml(focusLabel)}</span><span>${escapeHtml(organizationSector)}</span><span>${escapeHtml(primaryInstitution)}</span>${noteSource && hasEditorialNote ? `<span class="note-source">${escapeHtml(noteSource)}</span>` : ""}</div>
+    <div class="paper-labels">${!isLLM || hasEditorialNote ? `<span>${escapeHtml(focusLabel)}</span>` : ""}${!isLLM || institutions.length ? `<span>${escapeHtml(organizationSector)}</span><span>${escapeHtml(primaryInstitution)}</span>` : ""}${noteSource && hasEditorialNote ? `<span class="note-source">${escapeHtml(noteSource)}</span>` : ""}</div>
     ${editorialHtml}
     <div class="card-actions"><button class="detail-button" type="button" data-action="abstract" aria-expanded="false">${hasEditorialNote ? "展开笔记" : "查看摘要"} ▼</button><a class="link-button" href="${escapeHtml(paper.pdf_url || paper.url.replace("/abs/", "/pdf/"))}" target="_blank" rel="noopener">PDF ↗</a></div>
     <div class="abstract-panel"><p class="detail-loading">展开后加载论文摘要与完整笔记。</p></div>
@@ -626,7 +714,7 @@ async function handleCardClick(event) {
   const paper = state.papers.find(item => item.id === card.dataset.id);
   if (action === "save") {
     state.saved.has(card.dataset.id) ? state.saved.delete(card.dataset.id) : state.saved.add(card.dataset.id);
-    localStorage.setItem("recsys-daily-saved", JSON.stringify([...state.saved]));
+    localStorage.setItem(storagePrefix + "saved", JSON.stringify([...state.saved]));
     render();
   }
   if (action === "follow-topic" && paper) toggleFollowedTopic(paper.topic || "其他");

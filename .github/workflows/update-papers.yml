@@ -117,6 +117,7 @@ jobs:
             echo "No data changes to commit."
           else
             git commit -m "data: refresh daily papers"
+            git pull --rebase origin main
             git push
           fi
           echo "should_deploy=true" >> "$GITHUB_OUTPUT"

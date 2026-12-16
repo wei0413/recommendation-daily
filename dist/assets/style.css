@@ -52,7 +52,32 @@ a { color: inherit; }
 .eyebrow { margin: 0 0 .1rem; color: #94a3b8; font-size: .68rem; letter-spacing: .2em; font-weight: 800; }
 .brand h1 { margin: 0; color: white; font-size: 1.18rem; letter-spacing: -.02em; }
 .intro { margin: 1.5rem 0 1.9rem; color: #aebacd; font-size: .88rem; line-height: 1.7; }
-.site-switcher { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; margin: 0 0 1rem; padding: .3rem; border: 1px solid rgba(255,255,255,.11); border-radius: 10px; background: rgba(255,255,255,.04); }
+.site-switcher { display: grid; grid-template-columns: auto 1fr auto; gap: .15rem; margin: 0 0 1rem; padding: .3rem; border: 1px solid rgba(255,255,255,.11); border-radius: 10px; background: rgba(255,255,255,.04); }
+.site-switcher a { align-content: center; }
+.project-links { flex-wrap: wrap; max-width: 100%; }
+#llmTools:not([hidden]) { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: 1rem 0; color: #475569; font-size: .9rem; }
+#llmTools label { cursor: pointer; font-weight: 700; }
+#llmTools input { accent-color: #0f766e; vertical-align: middle; }
+.llm .brand-mark::before { border-color: #5eead4; }
+.llm .brand-mark::after { background: #5eead4; box-shadow: 0 0 0 5px #5eead426; }
+.llm .signal-strip { background: linear-gradient(120deg, #0f172a, #12443f); }
+.llm .paper-card { overflow-wrap: anywhere; }
+.llm .paper-card-head { grid-template-columns: minmax(0, 1fr) auto; }
+.llm .paper-card-head > div { min-width: 0; }
+.llm .paper-card :is(.paper-meta,.paper-labels,.editorial-summary,.card-actions,.abstract-panel) { margin-left: 0; }
+.llm .paper-labels:empty { display: none; }
+.llm .paper-card :is(.editorial-summary dd,.abstract-panel,.authors) { font-size: .95rem; }
+.llm .editorial-summary dt, .llm .paper-meta, .llm .card-actions > * { font-size: .875rem; }
+.llm .topic-chip { font-size: .85rem; }
+.llm .paper-labels .note-source { color: #166534; background: #f0fdf4; border-color: #bbf7d0; }
+@media (max-width: 1250px) {
+  .project-callout { flex-wrap: wrap; }
+  .llm .topbar { flex-wrap: wrap; gap: 1rem; }
+}
+@media (min-width: 721px) and (max-width: 960px), (max-width: 355px) {
+  .site-switcher { grid-template-columns: 1fr 1fr; }
+  .site-switcher a:last-child { grid-column: 1 / -1; }
+}
 .site-switcher a { padding: .48rem .35rem; border-radius: 7px; color: #94a3b8; text-align: center; text-decoration: none; font-size: .72rem; font-weight: 700; }
 .site-switcher a:hover { color: white; background: rgba(255,255,255,.08); }
 .site-switcher a.active { color: #0f172a; background: #f8fafc; }

@@ -6,6 +6,14 @@
 https://wei0413.github.io/recommendation-daily/
 觉得项目有用欢迎点个star，有问题/改进意见可以在issue上提。
 
+## LLM 与 Agent
+
+[进入新频道](https://wei0413.github.io/recommendation-daily/?channel=llm#latest)。自 2026-09-01 起按 arXiv 首次提交日（UTC）归档。标题关键词检索涵盖 LLM、语言模型、Agent、Agentic、检索增强生成等，再按标题、摘要和学科过滤，归入一个主方向。关键词规则可能漏收或误分。日历按天加载，支持跨月、摘要检索、独立收藏、关注及只看全文笔记。
+
+工作流 `LLM and Agent daily` 每天北京时间 10:17 计划执行，11:47 备用。先抓取并发布元数据，再独立发布中文笔记。每次重查上次成功抓取日前 7 天到当前日期，按 arXiv ID 合并，保留已有笔记。手动运行会重新检查元数据。可用 `python scripts/update_llm.py --from-date 2026-09-01` 重查历史。
+
+新频道复用同 ID 的推荐频道全文笔记。另用仓库 Secret `ANTHROPIC_AUTH_TOKEN`（兼容 `ANTHROPIC_API_KEY`）访问智谱，模型由变量 `LLM_NOTE_MODEL` 指定，默认 `glm-5.1`。每天按北京时间最多选 50 篇未解读论文，按提交日从新到旧补齐。按论文计数，长文分段及格式重试可能产生多次请求。已记录的当日尝试不会在备用任务重复计费。失败时保留原始摘要和 PDF 入口。使用 `python scripts/enrich_llm.py` 可在配置同一模型环境后本地运行。
+
 ## 本地预览
 
 ```bash

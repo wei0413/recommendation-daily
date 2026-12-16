@@ -231,7 +231,7 @@ def condense_full_text(paper: dict, pages: list[str]) -> str:
     return "\n\n".join(evidence)
 
 
-def request_note(paper: dict, full_text: str) -> dict:
+def request_note(paper: dict, full_text: str, field: str = "推荐系统") -> dict:
     metadata = {
         "id": paper["id"],
         "title": paper.get("title", ""),
@@ -239,7 +239,7 @@ def request_note(paper: dict, full_text: str) -> dict:
         "authors": paper.get("authors", []),
         "institutions": paper.get("institutions", []),
     }
-    prompt = f"""你是推荐系统论文的中文编辑。下面提供的是论文全文，或由论文所有连续正文分段逐段提取出的证据。必须依据全文内容写作，不得只根据标题或摘要推断，也不得补充全文中没有的数字、机构、实验结果或结论。
+    prompt = f"""你是{field}论文的中文编辑。下面提供的是论文全文，或由论文所有连续正文分段逐段提取出的证据。必须依据全文内容写作，不得只根据标题或摘要推断，也不得补充全文中没有的数字、机构、实验结果或结论。
 
 请返回只含一个对象的 JSON 数组。对象字段必须为：
 - id：原样返回；

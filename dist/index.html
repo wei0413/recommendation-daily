@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#0f172a">
   <title>推荐论文雷达 · RecSys Daily</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23fb7185' stroke-width='5'/%3E%3Cpath d='M32 13v19l14 9' fill='none' stroke='%23f8fafc' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23a3e635'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./assets/style.css">
+  <link rel="stylesheet" href="./assets/style.css?v=llm1">
   <script src="./assets/engagement.js" defer></script>
-  <script src="./assets/app.js" defer></script>
+  <script src="./assets/app.js?v=llm1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#papers">跳到论文列表</a>
@@ -26,7 +26,8 @@
     <p class="intro">从 arXiv 的噪声里，找到值得今天读的推荐系统论文。</p>
 
     <nav class="site-switcher" aria-label="站点频道">
-      <a class="active" href="./#latest" aria-current="page">每日 arXiv</a>
+      <a class="active" href="./#latest" aria-current="page">推荐系统</a>
+      <a href="./?channel=llm#latest" id="llmLink">LLM 与 Agent</a>
       <a href="./conferences.html">会议论文库</a>
     </nav>
 
@@ -112,10 +113,11 @@
     <section class="project-callout" aria-label="参与项目">
       <div>
         <strong>一起完善推荐论文雷达</strong>
-        <span>除了每日 arXiv，现在还可以按年份和会议浏览 SIGIR、KDD、WSDM、CIKM 等会议的推荐论文。</span>
+        <span>每日跟踪推荐系统论文，也可以切换到大模型与智能体频道。</span>
       </div>
       <div class="project-links">
-        <a href="./conferences.html">会议论文库 →</a>
+        <a href="./?channel=llm#latest" id="switchDaily">LLM 与 Agent</a>
+        <a href="./conferences.html">会议论文库</a>
         <a class="project-star" href="https://github.com/wei0413/recommendation-daily" target="_blank" rel="noopener">☆ GitHub Star</a>
         <a href="https://github.com/wei0413/recommendation-daily/issues/new" target="_blank" rel="noopener">提交 Issue ↗</a>
       </div>
@@ -133,6 +135,10 @@
       <p>它是本站用于安排阅读顺序的启发式分数：综合论文标题与摘要的推荐系统相关性、综述/基准/工业实践等内容信号，以及发表时间的新近程度。分数越高，表示越值得优先浏览；它不是引用量，也不代表论文的最终学术质量。</p>
     </details>
 
+    <div id="llmTools" hidden>
+      <label><input type="checkbox" id="notesOnly"> 只看全文笔记</label>
+      <span id="noteStats"></span>
+    </div>
     <section id="papers" class="papers" aria-live="polite" aria-busy="true"></section>
     <button id="loadMore" class="load-more" type="button" hidden>显示更多论文</button>
 

@@ -15,6 +15,8 @@ on:
       - "dist/assets/conferences.css"
       - "dist/assets/conferences.js"
       - "dist/assets/engagement.js"
+      - "dist/assets/app.js"
+      - "dist/assets/style.css"
   schedule:
     # Every Monday at 11:37 Asia/Shanghai. Scheduled workflows run only after this branch is merged.
     - cron: "37 3 * * 1"
@@ -98,6 +100,7 @@ jobs:
             echo "No conference data changes."
           else
             git commit -m "data: refresh conference papers"
+            git pull --rebase origin main
             git push
           fi
       - uses: actions/configure-pages@v6
