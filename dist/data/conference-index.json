@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T03:57:06.762571+08:00",
+  "generated_at": "2026-12-21T19:07:01.040205+08:00",
   "source": "Crossref formal proceedings metadata",
   "method": "Title-based high-precision recommendation-system screening",
   "start_year": 2024,
@@ -9,7 +9,7 @@
     2025,
     2024
   ],
-  "paper_count": 2408,
+  "paper_count": 2405,
   "conferences": [
     {
       "id": "SIGIR",
@@ -63,8 +63,8 @@
   ],
   "counts": {
     "2026": {
-      "CIKM": 192,
-      "KDD": 96,
+      "CIKM": 198,
+      "KDD": 89,
       "RecSys": 218,
       "SIGIR": 182,
       "WSDM": 53,
@@ -77,7 +77,7 @@
       "RecSys": 186,
       "SIGIR": 148,
       "WSDM": 43,
-      "WWW": 154
+      "WWW": 152
     },
     "2024": {
       "CIKM": 118,
@@ -91,11 +91,11 @@
   },
   "errors": [],
   "pdf_discovery": {
-    "available": 1555,
-    "unavailable": 853,
+    "available": 1554,
+    "unavailable": 851,
     "error": 0,
     "pending": 0
   },
-  "pdf_discovery_checked_at": "2026-12-15T03:57:56.813542+08:00",
-  "note_count": 1185
+  "pdf_discovery_checked_at": "2026-12-21T19:08:34.549255+08:00",
+  "note_count": 1183
 }
